@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { ArrowRight, FileText, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SenaiLogo } from "@/components/senai-logo";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ interface Member {
 
 function PublicProject() {
   const { token } = Route.useParams();
+  const [summaryExpanded, setSummaryExpanded] = useState(false);
 
   const { data: project, isLoading } = useQuery({
     queryKey: ["public-project-view", token],
@@ -101,40 +103,63 @@ function PublicProject() {
 
   return (
     <div className="min-h-screen gradient-hero pb-20">
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
+      <header className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-5 sm:py-5">
         <SenaiLogo />
         {evtName && (
           <span className="rounded-full bg-accent/30 px-3 py-1 text-xs font-medium text-primary">{evtName}</span>
         )}
       </header>
 
-      <main className="mx-auto max-w-3xl space-y-6 px-5">
+      <main className="mx-auto max-w-3xl space-y-4 px-4 sm:space-y-6 sm:px-5">
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="glass-panel overflow-hidden rounded-3xl shadow-card"
         >
           {project.image_url && (
-            <img src={project.image_url} alt={project.name} className="h-64 w-full object-cover" />
+            <img src={project.image_url} alt={project.name} className="h-44 w-full object-cover sm:h-64" />
           )}
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-accent" />
-              {project.category || "Projeto"} · {project.tech_area || "SENAI LAB"}
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" />
+              <span className="truncate">
+                {project.category || "Projeto"} · {project.tech_area || "SENAI LAB"}
+              </span>
             </div>
-            <h1 className="mt-2 font-display text-3xl font-bold leading-tight">{project.name}</h1>
-            {project.summary && <p className="mt-3 text-sm text-muted-foreground">{project.summary}</p>}
-            <dl className="mt-5 grid grid-cols-2 gap-3 text-xs">
+            <h1 className="mt-2 font-display text-lg font-bold leading-snug sm:text-2xl sm:leading-tight lg:text-3xl">
+              {project.name}
+            </h1>
+            <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
               {project.team_name && <Info label="Equipe" value={project.team_name} />}
               {project.advisor && <Info label="Orientador" value={project.advisor} />}
               {project.course && <Info label="Curso" value={project.course} />}
               {project.class_group && <Info label="Turma" value={project.class_group} />}
             </dl>
             <Link to="/avaliar/$token" params={{ token: project.public_token }}>
-              <Button className="mt-6 h-12 w-full gradient-primary text-base font-semibold text-primary-foreground shadow-elegant hover:shadow-glow">
+              <Button className="mt-5 h-12 w-full gradient-primary text-base font-semibold text-primary-foreground shadow-elegant hover:shadow-glow">
                 Avaliar este projeto <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
+            {project.summary && (
+              <div className="mt-5 border-t border-border pt-4">
+                <p
+                  className={
+                    summaryExpanded
+                      ? "text-sm text-muted-foreground"
+                      : "line-clamp-4 text-sm text-muted-foreground"
+                  }
+                >
+                  {project.summary}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSummaryExpanded((v) => !v)}
+                  className="mt-2 text-xs font-semibold text-primary hover:underline"
+                >
+                  {summaryExpanded ? "Ler menos" : "Ler mais"}
+                </button>
+              </div>
+            )}
           </div>
         </motion.section>
 
