@@ -2,7 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { FolderKanban, ImagePlus, Loader2, Pencil, Plus, QrCode, Search, Trash2, Users2, X } from "lucide-react";
+import {
+  FolderKanban,
+  ImagePlus,
+  Loader2,
+  Pencil,
+  Plus,
+  QrCode,
+  Search,
+  Trash2,
+  Users2,
+  X,
+} from "lucide-react";
 import { QRManageDialog } from "@/components/qr-manage-dialog";
 import { TeamShareDialog } from "@/components/team-share-dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -151,54 +162,120 @@ function ProjectsPage() {
         <div className="glass-panel rounded-2xl p-12 text-center shadow-card">
           <FolderKanban className="mx-auto h-10 w-10 text-muted-foreground" />
           <h3 className="mt-3 font-display text-lg font-semibold">Nenhum projeto</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Cadastre o primeiro projeto para gerar QR Code.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Cadastre o primeiro projeto para gerar QR Code.
+          </p>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((p) => (
-            <div key={p.id} className="glass-panel flex flex-col rounded-2xl p-5 shadow-card">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-lg font-semibold leading-tight">{p.name}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {p.team_name || "—"} · {p.course || "—"}
-                  </p>
+            <article
+              key={p.id}
+              className="group overflow-hidden rounded-2xl border border-border/70 bg-card shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-elegant"
+            >
+              {p.image_url && (
+                <div className="relative aspect-[16/7] overflow-hidden bg-secondary">
+                  <img
+                    src={p.image_url}
+                    alt=""
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-foreground/15 to-transparent" />
+                  <span className="absolute right-4 top-4 max-w-32 rounded-full bg-card/90 px-2.5 py-1 text-center text-[10px] font-bold uppercase leading-3 tracking-wide text-primary shadow-sm backdrop-blur">
+                    {p.category || "geral"}
+                  </span>
                 </div>
-                <span className="rounded-full bg-accent/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
-                  {p.category || "geral"}
-                </span>
+              )}
+
+              <div className="flex items-start gap-3 p-5 pb-4">
+                {!p.image_url && (
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/20 text-primary">
+                    <FolderKanban className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="min-w-0 font-display text-lg font-semibold leading-snug">
+                      {p.name}
+                    </h3>
+                    {!p.image_url && (
+                      <span className="max-w-28 shrink-0 rounded-full bg-accent/25 px-2 py-1 text-center text-[10px] font-bold uppercase leading-3 tracking-wide text-primary">
+                        {p.category || "geral"}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Users2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      {p.team_name || "Equipe não informada"}
+                    </span>
+                    <span aria-hidden="true" className="hidden text-border sm:inline">
+                      •
+                    </span>
+                    <span>{p.course || "Curso não informado"}</span>
+                  </p>
+
+                  {(p.summary || p.tech_area) && (
+                    <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                      {p.summary || p.tech_area}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setQrProject(p)}
-                  className="inline-flex items-center gap-1.5 rounded-lg gradient-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-elegant hover:opacity-90"
-                >
-                  <QrCode className="h-3.5 w-3.5" /> Gerenciar QR Code
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTeamProject(p)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-secondary"
-                >
-                  <Users2 className="h-3.5 w-3.5" /> Gerenciar Equipe
-                </button>
-                <div className="ml-auto flex gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => setEditing(p)}>
+
+              <div className="flex flex-col gap-3 border-t border-border/70 bg-secondary/35 px-5 py-3 sm:flex-row sm:items-center">
+                <div className="flex flex-1 flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setQrProject(p)}
+                    className="h-9 rounded-lg gradient-primary px-3 text-primary-foreground shadow-none hover:opacity-90"
+                  >
+                    <QrCode className="h-3.5 w-3.5" /> Gerenciar QR Code
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setTeamProject(p)}
+                    className="h-9 rounded-lg border-border bg-card px-3 shadow-none hover:bg-secondary"
+                  >
+                    <Users2 className="h-3.5 w-3.5" /> Gerenciar equipe
+                  </Button>
+                </div>
+
+                <div className="flex items-center self-end sm:self-auto">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Editar ${p.name}`}
+                    title="Editar projeto"
+                    onClick={() => setEditing(p)}
+                    className="h-9 w-9 rounded-full text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                  >
                     <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
+                    type="button"
                     variant="ghost"
-                    size="sm"
+                    size="icon"
+                    aria-label={`Remover ${p.name}`}
+                    title="Remover projeto"
                     onClick={() => {
-                      if (confirm("Remover projeto? Todas as avaliações serão perdidas.")) del.mutate(p.id);
+                      if (confirm("Remover projeto? Todas as avaliações serão perdidas."))
+                        del.mutate(p.id);
                     }}
+                    className="h-9 w-9 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
-                    <Trash2 className="h-4 w-4 text-destructive" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
@@ -348,7 +425,12 @@ function ProjectDialogContent({
         }}
         className="space-y-4"
       >
-        <F label="Nome do projeto *" required value={form.name} on={(v) => setForm({ ...form, name: v })} />
+        <F
+          label="Nome do projeto *"
+          required
+          value={form.name}
+          on={(v) => setForm({ ...form, name: v })}
+        />
         <div>
           <Label>Resumo</Label>
           <Textarea
@@ -361,9 +443,21 @@ function ProjectDialogContent({
           <F label="Equipe" value={form.team_name} on={(v) => setForm({ ...form, team_name: v })} />
           <F label="Orientador" value={form.advisor} on={(v) => setForm({ ...form, advisor: v })} />
           <F label="Curso" value={form.course} on={(v) => setForm({ ...form, course: v })} />
-          <F label="Turma" value={form.class_group} on={(v) => setForm({ ...form, class_group: v })} />
-          <F label="Categoria" value={form.category} on={(v) => setForm({ ...form, category: v })} />
-          <F label="Área tecnológica" value={form.tech_area} on={(v) => setForm({ ...form, tech_area: v })} />
+          <F
+            label="Turma"
+            value={form.class_group}
+            on={(v) => setForm({ ...form, class_group: v })}
+          />
+          <F
+            label="Categoria"
+            value={form.category}
+            on={(v) => setForm({ ...form, category: v })}
+          />
+          <F
+            label="Área tecnológica"
+            value={form.tech_area}
+            on={(v) => setForm({ ...form, tech_area: v })}
+          />
         </div>
 
         <div className="space-y-2">
@@ -387,12 +481,7 @@ function ProjectDialogContent({
                 >
                   Substituir
                 </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="destructive"
-                  onClick={removeImage}
-                >
+                <Button type="button" size="sm" variant="destructive" onClick={removeImage}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -430,7 +519,11 @@ function ProjectDialogContent({
           <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={busy} className="gradient-primary text-primary-foreground">
+          <Button
+            type="submit"
+            disabled={busy}
+            className="gradient-primary text-primary-foreground"
+          >
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {project ? "Salvar alterações" : "Criar projeto"}
           </Button>
